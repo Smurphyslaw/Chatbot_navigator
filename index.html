@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charity Navigator Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .chat-container {
+        width: 90%;
+        max-width: 800px;
+        height: 90vh;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .chat-header {
+        background: linear-gradient(45deg, #4CAF50, #45a049);
+        color: white;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .chat-header h1 {
+        font-size: 1.5em;
+        margin-bottom: 5px;
+    }
+
+    .chat-header p {
+        opacity: 0.9;
+        font-size: 0.9em;
+    }
+
+    .chat-messages {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background: #f8f9fa;
+    }
+
+    .message {
+        margin-bottom: 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user {
+        flex-direction: row-reverse;
+    }
+
+    .message-content {
+        max-width: 70%;
+        padding: 15px;
+        border-radius: 18px;
+        line-height: 1.4;
+    }
+
+    .message.bot .message-content {
+        background: white;
+        border: 1px solid #e1e8ed;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .message.user .message-content {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+    }
+
+    .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: white;
+        font-size: 14px;
+    }
+
+    .bot-avatar {
+        background: linear-gradient(45deg, #4CAF50, #45a049);
+    }
+
+    .user-avatar {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+    }
+
+    .input-container {
+        padding: 20px;
+        background: white;
+        border-top: 1px solid #e1e8ed;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .chat-input {
+        flex: 1;
+        padding: 15px;
+        border: 2px solid #e1e8ed;
+        border-radius: 25px;
+        font-size: 16px;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+
+    .chat-input:focus {
+        border-color: #667eea;
+    }
+
+    .send-btn {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s;
+        font-size: 20px;
+    }
+
+    .send-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .send-btn:disabled {
+        opacity: 0.6;
+        transform: none;
+        cursor: not-allowed;
+    }
+
+    .loading {
+        display: flex;
+        gap: 4px;
+        padding: 10px;
+    }
+
+    .loading-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #667eea;
+        animation: loading 1.4s infinite ease-in-out;
+    }
+
+    .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+    .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes loading {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+    }
+
+    .suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 20px 0;
+    }
+
+    .suggestion-btn {
+        background: white;
+        border: 2px solid #667eea;
+        color: #667eea;
+        padding: 8px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s;
+    }
+
+    .suggestion-btn:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .charity-card {
+        background: #f8f9ff;
+        border: 1px solid #e1e8ed;
+        border-radius: 12px;
+        padding: 15px;
+        margin: 10px 0;
+    }
+
+    .charity-name {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    .charity-rating {
+        background: linear-gradient(45deg, #4CAF50, #45a049);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        display: inline-block;
+        margin-bottom: 8px;
+    }
+
+    .charity-details {
+        font-size: 14px;
+        color: #666;
+        line-height: 1.4;
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🏥 Charity Navigator Assistant</h1>
+            <p>Ask me about any charity's ratings, finances, or programs</p>
+        </div>
+
+```
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot">
+            <div class="avatar bot-avatar">🤖</div>
+            <div class="message-content">
+                <p>Hello! I'm your Charity Navigator assistant. I can help you find information about charities, their ratings, financial data, and programs.</p>
+                
+                <div class="suggestions">
+                    <button class="suggestion-btn" onclick="sendSuggestion('Tell me about St. Jude Children\'s Research Hospital')">St. Jude Info</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('Find highly rated cancer charities')">Cancer Charities</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('Compare American Red Cross and Salvation Army')">Compare Charities</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('Show me children\'s charities with 4-star ratings')">Children's Charities</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="input-container">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Ask about any charity..." onkeypress="handleKeyPress(event)">
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+</div>
+
+<script>
+    class CharityNavigatorBot {
+        constructor() {
+            this.messagesContainer = document.getElementById('chatMessages');
+            this.chatInput = document.getElementById('chatInput');
+            this.sendBtn = document.getElementById('sendBtn');
+            
+            // Sample charity data - in a real implementation, this would come from Charity Navigator API
+            this.charityData = {
+                "st jude": {
+                    name: "St. Jude Children's Research Hospital",
+                    rating: "4 Stars",
+                    cause: "Health",
+                    location: "Memphis, TN",
+                    revenue: "$2.2 billion",
+                    programExpenseRatio: "82%",
+                    description: "Leading pediatric treatment and research facility focused on children's catastrophic diseases, primarily pediatric cancer."
+                },
+                "american red cross": {
+                    name: "American Red Cross",
+                    rating: "3 Stars",
+                    cause: "Human Services",
+                    location: "Washington, DC",
+                    revenue: "$3.1 billion",
+                    programExpenseRatio: "89%",
+                    description: "Provides emergency assistance, disaster relief, and preparedness education."
+                },
+                "salvation army": {
+                    name: "The Salvation Army",
+                    rating: "3 Stars",
+                    cause: "Human Services",
+                    location: "Alexandria, VA",
+                    revenue: "$3.8 billion",
+                    programExpenseRatio: "85%",
+                    description: "Christian organization providing human services including disaster relief, adult rehabilitation, and youth programs."
+                },
+                "united way": {
+                    name: "United Way Worldwide",
+                    rating: "3 Stars",
+                    cause: "Human Services",
+                    location: "Alexandria, VA",
+                    revenue: "$2.8 billion",
+                    programExpenseRatio: "87%",
+                    description: "Works to advance the common good by focusing on education, income stability, and healthy lives."
+                },
+                "feeding america": {
+                    name: "Feeding America",
+                    rating: "4 Stars",
+                    cause: "Human Services",
+                    location: "Chicago, IL",
+                    revenue: "$4.2 billion",
+                    programExpenseRatio: "99%",
+                    description: "Nation's largest hunger-relief organization with a network of food banks, food pantries and meal programs."
+                },
+                "goodwill": {
+                    name: "Goodwill Industries International",
+                    rating: "3 Stars",
+                    cause: "Human Services",
+                    location: "Rockville, MD",
+                    revenue: "$6.1 billion",
+                    programExpenseRatio: "86%",
+                    description: "Provides job training, employment placement services and other community-based programs."
+                }
+            };
+        }
+
+        async sendMessage(message) {
+            if (!message.trim()) return;
+
+            // Add user message
+            this.addMessage(message, 'user');
+            this.chatInput.value = '';
+            this.showLoading();
+
+            // Simulate processing delay
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            // Generate response
+            const response = this.generateResponse(message);
+            this.hideLoading();
+            this.addMessage(response, 'bot');
+        }
+
+        generateResponse(query) {
+            const lowerQuery = query.toLowerCase();
+            
+            // Check for specific charity mentions
+            for (const [key, charity] of Object.entries(this.charityData)) {
+                if (lowerQuery.includes(key)) {
+                    return this.formatCharityInfo(charity);
+                }
+            }
+
+            // Handle comparison requests
+            if (lowerQuery.includes('compare')) {
+                const charities = Object.keys(this.charityData).filter(key => 
+                    lowerQuery.includes(key)
+                );
+                if (charities.length >= 2) {
+                    return this.compareCharities(charities.slice(0, 2));
+                }
+            }
+
+            // Handle category searches
+            if (lowerQuery.includes('cancer') || lowerQuery.includes('children')) {
+                const relevantCharities = Object.values(this.charityData).filter(charity => 
+                    charity.description.toLowerCase().includes('children') || 
+                    charity.description.toLowerCase().includes('cancer') ||
+                    charity.description.toLowerCase().includes('pediatric')
+                );
+                return this.formatCharityList(relevantCharities, 'children\'s and cancer-related');
+            }
+
+            if (lowerQuery.includes('4 star') || lowerQuery.includes('highly rated')) {
+                const topRated = Object.values(this.charityData).filter(charity => 
+                    charity.rating === '4 Stars'
+                );
+                return this.formatCharityList(topRated, '4-star rated');
+            }
+
+            // Default response with suggestions
+            return `I'd be happy to help you find charity information! I have data on major charities including St. Jude, American Red Cross, Salvation Army, United Way, Feeding America, and Goodwill. 
+```
+
+Try asking about:
+• A specific charity (e.g., “Tell me about St. Jude”)
+• Charity comparisons (e.g., “Compare Red Cross and Salvation Army”)
+• Categories (e.g., “Show me children’s charities”)
+• Ratings (e.g., “Find 4-star charities”)
+
+What would you like to know?`;
+}
+
+```
+        formatCharityInfo(charity) {
+            return `<div class="charity-card">
+                <div class="charity-name">${charity.name}</div>
+                <div class="charity-rating">⭐ ${charity.rating}</div>
+                <div class="charity-details">
+                    <strong>Cause:</strong> ${charity.cause}<br>
+                    <strong>Location:</strong> ${charity.location}<br>
+                    <strong>Annual Revenue:</strong> ${charity.revenue}<br>
+                    <strong>Program Expense Ratio:</strong> ${charity.programExpenseRatio}<br><br>
+                    ${charity.description}
+                </div>
+            </div>`;
+        }
+
+        compareCharities(charityKeys) {
+            const charities = charityKeys.map(key => this.charityData[key]);
+            let comparison = "Here's a comparison of these charities:\n\n";
+            
+            charities.forEach(charity => {
+                comparison += this.formatCharityInfo(charity);
+            });
+
+            return comparison;
+        }
+
+        formatCharityList(charities, category) {
+            let response = `Here are ${category} charities I found:\n\n`;
+            charities.forEach(charity => {
+                response += this.formatCharityInfo(charity);
+            });
+            return response;
+        }
+
+        addMessage(content, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `avatar ${sender}-avatar`;
+            avatar.textContent = sender === 'bot' ? '🤖' : 'You';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = content;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(contentDiv);
+            
+            this.messagesContainer.appendChild(messageDiv);
+            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+        }
+
+        showLoading() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message bot';
+            loadingDiv.id = 'loading-message';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar bot-avatar';
+            avatar.textContent = '🤖';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = '<div class="loading"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>';
+            
+            loadingDiv.appendChild(avatar);
+            loadingDiv.appendChild(contentDiv);
+            
+            this.messagesContainer.appendChild(loadingDiv);
+            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            
+            this.sendBtn.disabled = true;
+        }
+
+        hideLoading() {
+            const loadingMessage = document.getElementById('loading-message');
+            if (loadingMessage) {
+                loadingMessage.remove();
+            }
+            this.sendBtn.disabled = false;
+        }
+    }
+
+    // Initialize the chatbot
+    const bot = new CharityNavigatorBot();
+
+    // Event handlers
+    function sendMessage() {
+        const message = document.getElementById('chatInput').value;
+        bot.sendMessage(message);
+    }
+
+    function sendSuggestion(suggestion) {
+        bot.sendMessage(suggestion);
+    }
+
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') {
+            sendMessage();
+        }
+    }
+
+    // Focus input on load
+    window.onload = () => {
+        document.getElementById('chatInput').focus();
+    };
+</script>
+```
+
+</body>
+</html>
